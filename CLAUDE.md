@@ -43,6 +43,7 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 - **numpy** - Numerical computing
 - **scikit-learn** - Machine learning algorithms
 - **matplotlib** - Visualization
+- **seaborn (>=0.13.2)** - Statistical data visualization
 
 ### MLOps Tools
 - **MLflow (>=3.5.0)** - Experiment tracking, model registry, and deployment
@@ -84,20 +85,56 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 
 ---
 
+## EDA Findings
+
+### Key Insights from Exploratory Data Analysis
+
+**Data Quality:**
+- ✅ No missing values (150 complete records)
+- ⚠️ **3 duplicate rows identified** (2 Iris-setosa, 1 Iris-virginica) - should be removed before modeling
+- Perfectly balanced dataset: 50 samples per species (100% balance)
+
+**Feature Analysis:**
+- **Petal measurements** are the strongest predictors
+  - Petal Length ↔ Petal Width correlation: **0.96** (nearly perfect)
+  - Clear species separation based on petal size
+- **Iris-setosa is linearly separable** from other species
+  - Smallest petals (1.0-1.9 cm length, 0.1-0.6 cm width)
+  - Expected near 100% classification accuracy
+- **Versicolor and Virginica overlap** in feature space
+  - Main source of classification errors will be between these two
+  - Overlap especially in sepal measurements
+
+**Correlations:**
+- Strong positive: Petal Length ↔ Width (0.96), Sepal Length ↔ Petal Length (0.87)
+- Weak/negative: Sepal Width shows negative correlation with petal measurements
+- Sepal Width behaves differently from other features
+
+**Modeling Recommendations:**
+1. Remove 3 duplicate rows (147 samples remaining)
+2. Apply feature scaling (StandardScaler or MinMaxScaler)
+3. Use stratified train/test split (80/20 or 70/30)
+4. Start with simple models: Logistic Regression, SVM, Decision Tree
+5. Expected performance: **>95% accuracy**
+6. Use k-fold cross-validation (k=5 or k=10) due to small dataset
+
+---
+
 ## Current Status
 
 ### Completed
 - ✅ Project initialized with CCDS template
-- ✅ Dependencies installed (DVC, MLflow, scikit-learn, etc.)
+- ✅ Dependencies installed (DVC, MLflow, scikit-learn, seaborn, etc.)
 - ✅ Iris dataset downloaded to `data/raw/iris.csv`
 - ✅ MLflow configured (mlruns directory present)
 - ✅ nbautoexport configured for notebook versioning
+- ✅ DVC initialized and iris.csv tracked
+- ✅ EDA completed with comprehensive analysis (notebook: `1.0-jgm-initial-data-exploration.ipynb`)
 
 ### Next Steps
-- ⬜ Set up DVC for data versioning
-- ⬜ Create data preprocessing pipeline
-- ⬜ Develop baseline ML model
-- ⬜ Configure MLflow experiment tracking
+- ⬜ Create data preprocessing pipeline (remove duplicates, train/test split, scaling)
+- ⬜ Develop baseline ML model with MLflow tracking
+- ⬜ Create DVC pipeline for reproducibility
 - ⬜ Build training pipeline with MLflow logging
 - ⬜ Create evaluation metrics and visualizations
 - ⬜ Document model performance
@@ -107,12 +144,12 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 ## Git Status
 
 **Current Branch**: main
-**Status**: Clean working tree
 **Recent Commits**:
+- `a21c552` - Add comprehensive EDA analysis and conclusions
+- `39fe201` - Initial data exploration
+- `1e2f86b` - Set up DVC for data versioning and track iris dataset
 - `08f9fc8` - Config mlflow and nbautoexport
 - `70b4064` - Install dvc and mlflow
-- `651ecd9` - Install requirements
-- `930b3fd` - Initialize Project
 
 ---
 
