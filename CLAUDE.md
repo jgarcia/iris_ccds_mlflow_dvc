@@ -426,10 +426,17 @@ dvc status
   - `dvc.lock`: Dependency tracking with MD5 hashes
   - Automatic detection of code/data/parameter changes
   - Incremental execution (only re-runs changed stages)
+- ✅ **Prediction/Inference Pipeline** (`iris/modeling/predict.py`)
+  - CLI interface with 3 commands: `predict-single`, `predict-csv`, `list-models`
+  - Single flower predictions with probability scores
+  - Batch CSV predictions with optional output file
+  - Input validation and preprocessing (uses saved scaler)
+  - Rich formatted tables for beautiful output
+  - Comprehensive documentation in `PREDICTIONS.md`
 
 ### Project Summary
 
-**🎉 Complete End-to-End ML Pipeline with Model Optimization!**
+**🎉 Complete End-to-End ML Pipeline with Model Optimization & Inference!**
 
 This project successfully demonstrates:
 1. ✅ **Data Versioning** - DVC tracks all data with `.dvc` files
@@ -437,8 +444,9 @@ This project successfully demonstrates:
 3. ✅ **Reproducibility** - DVC pipeline automates entire workflow
 4. ✅ **Model Optimization** - Improved from 93.33% → **96.67% accuracy** (+3.34%)
 5. ✅ **Model Comparison** - Comprehensive analysis in `MODEL_COMPARISON.md`
-6. ✅ **Collaboration** - Team can reproduce results with `dvc repro`
-7. ✅ **Best Practices** - CCDS template, proper git workflow, documentation
+6. ✅ **Production Inference** - CLI for single/batch predictions with validation
+7. ✅ **Collaboration** - Team can reproduce results with `dvc repro`
+8. ✅ **Best Practices** - CCDS template, proper git workflow, documentation
 
 **Performance Achievement:**
 - **Baseline**: Logistic Regression (93.33%)
@@ -456,12 +464,17 @@ mlflow ui           # View experiments at http://localhost:5000
 # Train specific models
 poetry run python -m iris.modeling.train --model-type svm --c 10.0
 poetry run python -m iris.modeling.train --model-type random_forest --n-estimators 200
+
+# Make predictions
+poetry run python -m iris.modeling.predict predict-single 5.1 3.5 1.4 0.2
+poetry run python -m iris.modeling.predict predict-csv data/test_samples.csv
+poetry run python -m iris.modeling.predict list-models
 ```
 
 ### Potential Next Steps
 - ⬜ Configure DVC remote storage (S3, GCS, Azure, etc.)
 - ✅ Try additional models (SVM, Random Forest) - **Achieved 96.67% accuracy!**
-- ⬜ Create prediction/inference script (`iris/modeling/predict.py`)
+- ✅ Create prediction/inference script (`iris/modeling/predict.py`) - **Complete with CLI!**
 - ⬜ Add visualizations (confusion matrix plots, ROC curves)
 - ⬜ Implement hyperparameter optimization (GridSearchCV, Optuna)
 - ⬜ Create model ensemble (voting/stacking SVM + Random Forest)
