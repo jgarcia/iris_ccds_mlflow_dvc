@@ -1,0 +1,65 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: poetry run python -m iris.dataset --test-size 0.2 --random-state 42
+    deps:
+    - path: data/raw/iris.csv
+      hash: md5
+      md5: 08e34a2360ffe72ec4f31987b2b91f7a
+      size: 4609
+    - path: iris/dataset.py
+      hash: md5
+      md5: 4ec55b8f29b561cd11ce1d919d331f8d
+      size: 5227
+    params:
+      params.yaml:
+        preprocess.random_state: 42
+        preprocess.remove_duplicates: true
+        preprocess.scale_features: true
+        preprocess.test_size: 0.2
+    outs:
+    - path: data/processed/scaler.joblib
+      hash: md5
+      md5: 122d2ead1e5d6a68b904820e23e055a9
+      size: 1015
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0afe6d5b8b5a10c28f4eb5ec02ce8e01
+      size: 2818
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 3089ad96f772edb7343d33e036448120
+      size: 10885
+  train:
+    cmd: poetry run python -m iris.modeling.train --random-state 42 --c 1.0 
+      --max-iter 1000 --experiment-name iris_classification --run-name 
+      baseline_logistic_regression
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0afe6d5b8b5a10c28f4eb5ec02ce8e01
+      size: 2818
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 3089ad96f772edb7343d33e036448120
+      size: 10885
+    - path: iris/modeling/train.py
+      hash: md5
+      md5: e9f2efdf07d9d4afb936a46dae86abe7
+      size: 8138
+    params:
+      params.yaml:
+        train.C: 1.0
+        train.experiment_name: iris_classification
+        train.max_iter: 1000
+        train.random_state: 42
+        train.run_name: baseline_logistic_regression
+    outs:
+    - path: models/classification_report.txt
+      hash: md5
+      md5: ac4061930cf483fd7f36a42773a82bad
+      size: 743
+    - path: models/logistic_regression_model.joblib
+      hash: md5
+      md5: 12e2d8fddfdfda0a6b75cf4cb62c5dd7
+      size: 1423

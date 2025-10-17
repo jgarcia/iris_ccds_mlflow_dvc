@@ -1,0 +1,42 @@
+stages:
+  preprocess:
+    cmd: >-
+      poetry run python -m iris.dataset
+      --test-size ${preprocess.test_size}
+      --random-state ${preprocess.random_state}
+    deps:
+      - iris/dataset.py
+      - data/raw/iris.csv
+    params:
+      - preprocess.test_size
+      - preprocess.random_state
+      - preprocess.remove_duplicates
+      - preprocess.scale_features
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/processed/scaler.joblib
+
+  train:
+    cmd: >-
+      poetry run python -m iris.modeling.train
+      --random-state ${train.random_state}
+      --c ${train.C}
+      --max-iter ${train.max_iter}
+      --experiment-name ${train.experiment_name}
+      --run-name ${train.run_name}
+    deps:
+      - iris/modeling/train.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    params:
+      - train.random_state
+      - train.C
+      - train.max_iter
+      - train.experiment_name
+      - train.run_name
+    outs:
+      - models/logistic_regression_model.joblib:
+          cache: false
+      - models/classification_report.txt:
+          cache: false
