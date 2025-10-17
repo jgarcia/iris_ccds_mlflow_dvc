@@ -167,9 +167,9 @@ Actual setosa     10           0          0
 
 **MLflow Tracking:**
 - Experiment: `iris_classification`
-- Run ID: `2f3a647d84b14642a3b5b2cdb19a767e`
+- Latest Run ID: `d0eb81b66854430999c72fdd35347d82` (via DVC pipeline)
 - Run Name: `baseline_logistic_regression`
-- Model Registry: `iris_logistic_regression` v1
+- Model Registry: `iris_logistic_regression` v2 (latest)
 - Tags: stage=baseline, model_family=linear, dataset=iris
 - Artifacts: model.pkl, classification_report.txt, MLmodel, conda.yaml, requirements.txt
 
@@ -177,6 +177,89 @@ Actual setosa     10           0          0
 - Model: `models/logistic_regression_model.joblib`
 - Report: `models/classification_report.txt`
 - Scaler: `data/processed/scaler.joblib`
+
+---
+
+## DVC Pipeline
+
+### Reproducible ML Workflow
+
+**Pipeline Configuration:**
+- `dvc.yaml` - Pipeline definition
+- `params.yaml` - Centralized hyperparameter configuration
+- `dvc.lock` - Dependency lock file with MD5 hashes
+
+**Pipeline Stages:**
+
+```
+data/raw/iris.csv (DVC tracked)
+         ↓
+   [preprocess]
+    ├─ Load raw data
+    ├─ Remove duplicates
+    ├─ Split train/test (stratified)
+    └─ Apply StandardScaler
+         ↓
+   Outputs: train.csv, test.csv, scaler.joblib
+         ↓
+     [train]
+    ├─ Load processed data
+    ├─ Train Logistic Regression
+    ├─ Evaluate on test set
+    └─ Log to MLflow
+         ↓
+   Outputs: model.joblib, classification_report.txt
+```
+
+**Pipeline DAG:**
+```
+data/raw/iris.csv.dvc
+         ↓
+    preprocess
+         ↓
+      train
+```
+
+**Parameters (params.yaml):**
+```yaml
+preprocess:
+  test_size: 0.2
+  random_state: 42
+  remove_duplicates: true
+  scale_features: true
+
+train:
+  model_type: logistic_regression
+  random_state: 42
+  C: 1.0
+  max_iter: 1000
+  experiment_name: iris_classification
+  run_name: baseline_logistic_regression
+```
+
+**Usage:**
+```bash
+# Reproduce entire pipeline
+dvc repro
+
+# View pipeline DAG
+dvc dag
+
+# Check pipeline status
+dvc status
+
+# Experiment with new parameters
+# 1. Edit params.yaml
+# 2. Run: dvc repro
+# DVC automatically detects changes and re-runs affected stages!
+```
+
+**Key Features:**
+- ✅ Automatic dependency tracking (code, data, parameters)
+- ✅ Incremental execution (only re-runs changed stages)
+- ✅ Reproducible across environments
+- ✅ Parameter-driven experimentation
+- ✅ Integrated with MLflow for experiment tracking
 
 ---
 
@@ -190,23 +273,51 @@ Actual setosa     10           0          0
 - ✅ nbautoexport configured for notebook versioning
 - ✅ DVC initialized and iris.csv tracked
 - ✅ EDA completed with comprehensive analysis (notebook: `1.0-jgm-initial-data-exploration.ipynb`)
+  - Identified 3 duplicates, analyzed correlations, class separability
+  - Documented findings and recommendations
 - ✅ Data preprocessing pipeline created (`iris/dataset.py`)
   - Removed 3 duplicate rows (147 samples)
   - Stratified 80/20 train/test split (117 train, 30 test)
   - StandardScaler applied (fit on train, transform test)
-  - Processed data tracked with DVC
+  - Scaler saved for inference
 - ✅ Baseline model trained with MLflow tracking
   - Logistic Regression (multinomial, lbfgs solver)
   - Test Accuracy: 93.33%
-  - Model registered: `iris_logistic_regression` v1
+  - Model registered: `iris_logistic_regression` v2
   - All metrics, parameters, and artifacts logged
+- ✅ **DVC Pipeline created for full reproducibility**
+  - `dvc.yaml`: 2-stage pipeline (preprocess → train)
+  - `params.yaml`: Centralized parameter configuration
+  - `dvc.lock`: Dependency tracking with MD5 hashes
+  - Automatic detection of code/data/parameter changes
+  - Incremental execution (only re-runs changed stages)
 
-### Next Steps
-- ⬜ Create DVC pipeline for reproducibility (`dvc.yaml`)
-- ⬜ Try additional models (SVM, Random Forest) to improve performance
+### Project Summary
+
+**🎉 Complete End-to-End ML Pipeline Achieved!**
+
+This project successfully demonstrates:
+1. ✅ **Data Versioning** - DVC tracks all data with `.dvc` files
+2. ✅ **Experiment Tracking** - MLflow logs all runs, parameters, metrics
+3. ✅ **Reproducibility** - DVC pipeline automates entire workflow
+4. ✅ **Collaboration** - Team can reproduce results with `dvc repro`
+5. ✅ **Best Practices** - CCDS template, proper git workflow, documentation
+
+**Quick Start for Team:**
+```bash
+git clone <repo>
+dvc pull            # Get data from remote (if configured)
+dvc repro           # Reproduce entire pipeline
+mlflow ui           # View experiments at http://localhost:5000
+```
+
+### Potential Next Steps
+- ⬜ Configure DVC remote storage (S3, GCS, Azure, etc.)
+- ⬜ Try additional models (SVM, Random Forest) to beat 93.33%
 - ⬜ Create prediction/inference script (`iris/modeling/predict.py`)
-- ⬜ Add visualizations (confusion matrix, ROC curves)
-- ⬜ Set up model versioning and deployment workflow
+- ⬜ Add visualizations (confusion matrix plots, ROC curves)
+- ⬜ Set up CI/CD for automated pipeline execution
+- ⬜ Deploy model (MLflow serving, Docker, FastAPI)
 
 ---
 
@@ -214,12 +325,12 @@ Actual setosa     10           0          0
 
 **Current Branch**: main
 **Recent Commits**:
+- `a0808a0` - Create DVC pipeline for reproducible ML workflow
+- `57f1183` - Update CLAUDE.md with preprocessing and baseline model results
 - `73d7308` - Build baseline Logistic Regression model with MLflow tracking
 - `5a80fe8` - Create data preprocessing pipeline
 - `9812130` - Update CLAUDE.md with EDA findings and progress
 - `a21c552` - Add comprehensive EDA analysis and conclusions
-- `39fe201` - Initial data exploration
-- `1e2f86b` - Set up DVC for data versioning and track iris dataset
 
 ---
 
@@ -231,17 +342,42 @@ Actual setosa     10           0          0
 - Import sorting enabled with isort
 - Package name: `iris`
 
+### params.yaml (DVC Parameters)
+- Centralized configuration for all pipeline parameters
+- `preprocess`: test_size, random_state, remove_duplicates, scale_features
+- `train`: model_type, C, max_iter, experiment_name, run_name
+
+### dvc.yaml (Pipeline Definition)
+- 2 stages: preprocess → train
+- Dependencies: code files, data files, parameters
+- Outputs: processed data, models, reports
+
 ### Environment
 - `.env` file present for environment variables
-- `.gitignore` configured for Python projects
+- `.gitignore` configured for Python projects and MLflow artifacts
 
 ---
 
 ## Notes
 
-This is a **spike/exploratory project** focused on:
-1. Understanding the integration between CCDS, DVC, and MLflow
-2. Establishing best practices for ML experiment tracking
-3. Creating a reproducible ML pipeline for the Iris classification problem
+### Project Goals (Achieved ✅)
 
-The Iris dataset serves as a simple, well-understood problem for validating the toolchain and workflow.
+This **spike/exploratory project** successfully achieved:
+1. ✅ Understanding the integration between CCDS, DVC, and MLflow
+2. ✅ Establishing best practices for ML experiment tracking
+3. ✅ Creating a reproducible ML pipeline for the Iris classification problem
+
+**Key Learnings:**
+- DVC + MLflow integration works seamlessly
+- Parameter-driven pipelines enable easy experimentation
+- CCDS template provides excellent project structure
+- Team collaboration enabled through git-tracked experiments
+
+**Production-Ready Features:**
+- Reproducible pipeline with `dvc repro`
+- Experiment tracking with MLflow
+- Version-controlled data with DVC
+- Automated dependency management
+- Parameter-driven configuration
+
+The Iris dataset served as an ideal problem for validating this MLOps toolchain and workflow. The pipeline can now be adapted for more complex datasets and models.
