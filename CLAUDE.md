@@ -120,6 +120,66 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 
 ---
 
+## Model Results
+
+### Baseline Model: Logistic Regression
+
+**Model Configuration:**
+- Algorithm: Logistic Regression (multinomial, lbfgs solver)
+- Regularization: C=1.0 (inverse strength)
+- Random State: 42
+- Max Iterations: 1000
+
+**Training Data:**
+- Train: 117 samples (80%)
+- Test: 30 samples (20%)
+- Features: sepal_length, sepal_width, petal_length, petal_width (StandardScaler applied)
+
+**Performance Metrics:**
+- **Test Accuracy: 93.33%**
+- **Test Precision: 93.33%** (macro avg)
+- **Test Recall: 93.33%** (macro avg)
+- **Test F1 Score: 93.33%** (macro avg)
+
+**Per-Class Performance:**
+| Species | Precision | Recall | F1-Score | Support |
+|---------|-----------|--------|----------|---------|
+| Iris-setosa | 1.00 | 1.00 | 1.00 | 10 |
+| Iris-versicolor | 0.90 | 0.90 | 0.90 | 10 |
+| Iris-virginica | 0.90 | 0.90 | 0.90 | 10 |
+
+**Confusion Matrix:**
+```
+                 Predicted
+              setosa  versicolor  virginica
+Actual setosa     10           0          0
+       versicolor  0           9          1
+       virginica   0           1          9
+```
+
+**Key Findings:**
+- ✅ Iris-setosa: Perfect classification (100% accuracy) - confirms EDA prediction
+- ⚠️ Versicolor/Virginica confusion: 2 errors total (as predicted from EDA)
+  - 1 versicolor misclassified as virginica
+  - 1 virginica misclassified as versicolor
+- Model performs slightly below target (93.33% vs 95% expected)
+- Room for improvement with other algorithms or hyperparameter tuning
+
+**MLflow Tracking:**
+- Experiment: `iris_classification`
+- Run ID: `2f3a647d84b14642a3b5b2cdb19a767e`
+- Run Name: `baseline_logistic_regression`
+- Model Registry: `iris_logistic_regression` v1
+- Tags: stage=baseline, model_family=linear, dataset=iris
+- Artifacts: model.pkl, classification_report.txt, MLmodel, conda.yaml, requirements.txt
+
+**Files:**
+- Model: `models/logistic_regression_model.joblib`
+- Report: `models/classification_report.txt`
+- Scaler: `data/processed/scaler.joblib`
+
+---
+
 ## Current Status
 
 ### Completed
@@ -130,14 +190,23 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 - ✅ nbautoexport configured for notebook versioning
 - ✅ DVC initialized and iris.csv tracked
 - ✅ EDA completed with comprehensive analysis (notebook: `1.0-jgm-initial-data-exploration.ipynb`)
+- ✅ Data preprocessing pipeline created (`iris/dataset.py`)
+  - Removed 3 duplicate rows (147 samples)
+  - Stratified 80/20 train/test split (117 train, 30 test)
+  - StandardScaler applied (fit on train, transform test)
+  - Processed data tracked with DVC
+- ✅ Baseline model trained with MLflow tracking
+  - Logistic Regression (multinomial, lbfgs solver)
+  - Test Accuracy: 93.33%
+  - Model registered: `iris_logistic_regression` v1
+  - All metrics, parameters, and artifacts logged
 
 ### Next Steps
-- ⬜ Create data preprocessing pipeline (remove duplicates, train/test split, scaling)
-- ⬜ Develop baseline ML model with MLflow tracking
-- ⬜ Create DVC pipeline for reproducibility
-- ⬜ Build training pipeline with MLflow logging
-- ⬜ Create evaluation metrics and visualizations
-- ⬜ Document model performance
+- ⬜ Create DVC pipeline for reproducibility (`dvc.yaml`)
+- ⬜ Try additional models (SVM, Random Forest) to improve performance
+- ⬜ Create prediction/inference script (`iris/modeling/predict.py`)
+- ⬜ Add visualizations (confusion matrix, ROC curves)
+- ⬜ Set up model versioning and deployment workflow
 
 ---
 
@@ -145,11 +214,12 @@ This project follows the Cookiecutter Data Science (CCDS) template structure:
 
 **Current Branch**: main
 **Recent Commits**:
+- `73d7308` - Build baseline Logistic Regression model with MLflow tracking
+- `5a80fe8` - Create data preprocessing pipeline
+- `9812130` - Update CLAUDE.md with EDA findings and progress
 - `a21c552` - Add comprehensive EDA analysis and conclusions
 - `39fe201` - Initial data exploration
 - `1e2f86b` - Set up DVC for data versioning and track iris dataset
-- `08f9fc8` - Config mlflow and nbautoexport
-- `70b4064` - Install dvc and mlflow
 
 ---
 
