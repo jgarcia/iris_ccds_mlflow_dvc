@@ -1,0 +1,22 @@
+artifact_path: file:///Users/joel/Projects/personal/machine_learning/spikes/iris_ccds_mlflow_dvc/mlruns/887643992093186780/models/m-004ddd7f2888467fb6c41deb4d5e3067/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.10.14
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.7.2
+mlflow_version: 3.5.0
+model_id: m-004ddd7f2888467fb6c41deb4d5e3067
+model_size_bytes: 2998
+model_uuid: m-004ddd7f2888467fb6c41deb4d5e3067
+prompts: null
+run_id: fb91274659234468baf47ccd67fbfe5a
+utc_time_created: '2025-10-17 02:44:21.440308'

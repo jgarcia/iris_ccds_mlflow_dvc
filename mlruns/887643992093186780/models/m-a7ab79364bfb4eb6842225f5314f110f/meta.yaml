@@ -1,0 +1,10 @@
+artifact_location: file:///Users/joel/Projects/personal/machine_learning/spikes/iris_ccds_mlflow_dvc/mlruns/887643992093186780/models/m-a7ab79364bfb4eb6842225f5314f110f/artifacts
+creation_timestamp: 1760669096163
+experiment_id: '887643992093186780'
+last_updated_timestamp: 1760669097878
+model_id: m-a7ab79364bfb4eb6842225f5314f110f
+model_type: null
+name: model
+source_run_id: 983c89a94e744a6b9603b6817df930fe
+status: 2
+status_message: null

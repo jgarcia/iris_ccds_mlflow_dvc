@@ -1,0 +1,14 @@
+artifact_uri: file:///Users/joel/Projects/personal/machine_learning/spikes/iris_ccds_mlflow_dvc/mlruns/887643992093186780/983c89a94e744a6b9603b6817df930fe/artifacts
+end_time: 1760669097895
+entry_point_name: ''
+experiment_id: '887643992093186780'
+lifecycle_stage: active
+run_id: 983c89a94e744a6b9603b6817df930fe
+run_name: random_forest_optimized
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1760669095965
+status: 3
+tags: []
+user_id: joel

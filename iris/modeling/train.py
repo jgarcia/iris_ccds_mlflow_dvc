@@ -5,6 +5,7 @@ import mlflow
 import mlflow.sklearn
 import pandas as pd
 from loguru import logger
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -14,6 +15,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+from sklearn.svm import SVC
 import typer
 
 from iris.config import MODELS_DIR, PROCESSED_DATA_DIR
@@ -29,9 +31,16 @@ def main(
     model_output_dir: Path = MODELS_DIR,
     # ---- MODEL PARAMETERS ----
     model_type: str = "logistic_regression",
-    max_iter: int = 1000,
     random_state: int = 42,
+    # Logistic Regression params
+    max_iter: int = 1000,
     C: float = 1.0,
+    # SVM params
+    kernel: str = "rbf",
+    gamma: str = "scale",
+    # Random Forest params
+    n_estimators: int = 100,
+    max_depth: int = None,
     # ---- MLFLOW SETTINGS ----
     experiment_name: str = "iris_classification",
     run_name: str = "baseline_logistic_regression",
@@ -93,16 +102,44 @@ def main(
                 solver='lbfgs',
                 multi_class='multinomial'
             )
-        else:
-            raise ValueError(f"Unsupported model type: {model_type}")
+            # Log Logistic Regression params
+            mlflow.log_param("max_iter", max_iter)
+            mlflow.log_param("C", C)
+            mlflow.log_param("solver", "lbfgs")
+            mlflow.log_param("multi_class", "multinomial")
 
-        # Log parameters to MLflow
+        elif model_type == "svm":
+            logger.info("Initializing SVM model...")
+            model = SVC(
+                kernel=kernel,
+                C=C,
+                gamma=gamma,
+                random_state=random_state,
+                probability=True  # Enable probability estimates
+            )
+            # Log SVM params
+            mlflow.log_param("kernel", kernel)
+            mlflow.log_param("C", C)
+            mlflow.log_param("gamma", gamma)
+
+        elif model_type == "random_forest":
+            logger.info("Initializing Random Forest model...")
+            model = RandomForestClassifier(
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                random_state=random_state,
+                n_jobs=-1  # Use all CPU cores
+            )
+            # Log Random Forest params
+            mlflow.log_param("n_estimators", n_estimators)
+            mlflow.log_param("max_depth", max_depth if max_depth else "None")
+
+        else:
+            raise ValueError(f"Unsupported model type: {model_type}. Choose: logistic_regression, svm, random_forest")
+
+        # Log common parameters to MLflow
         mlflow.log_param("model_type", model_type)
-        mlflow.log_param("max_iter", max_iter)
         mlflow.log_param("random_state", random_state)
-        mlflow.log_param("C", C)
-        mlflow.log_param("solver", "lbfgs")
-        mlflow.log_param("multi_class", "multinomial")
         mlflow.log_param("train_size", len(X_train))
         mlflow.log_param("test_size", len(X_test))
         mlflow.log_param("features", ",".join(feature_columns))
