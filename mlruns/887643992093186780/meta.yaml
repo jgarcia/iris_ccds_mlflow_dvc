@@ -1,0 +1,6 @@
+artifact_location: file:///Users/joel/Projects/personal/machine_learning/spikes/iris_ccds_mlflow_dvc/mlruns/887643992093186780
+creation_time: 1760658913704
+experiment_id: '887643992093186780'
+last_update_time: 1760658913704
+lifecycle_stage: active
+name: iris_classification

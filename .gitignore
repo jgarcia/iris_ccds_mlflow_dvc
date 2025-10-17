@@ -194,3 +194,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# MLflow - ignore artifacts but keep experiment metadata
+mlruns/*/*/artifacts/
+mlruns/models/*/artifacts/

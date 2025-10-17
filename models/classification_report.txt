@@ -1,0 +1,22 @@
+Model: logistic_regression
+Run ID: 2f3a647d84b14642a3b5b2cdb19a767e
+
+Test Set Classification Report:
+============================================================
+                 precision    recall  f1-score   support
+
+    Iris-setosa       1.00      1.00      1.00        10
+Iris-versicolor       0.90      0.90      0.90        10
+ Iris-virginica       0.90      0.90      0.90        10
+
+       accuracy                           0.93        30
+      macro avg       0.93      0.93      0.93        30
+   weighted avg       0.93      0.93      0.93        30
+
+
+Confusion Matrix:
+============================================================
+Classes: ['Iris-setosa', 'Iris-versicolor', 'Iris-virginica']
+[[10  0  0]
+ [ 0  9  1]
+ [ 0  1  9]]
